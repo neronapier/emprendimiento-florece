@@ -35,7 +35,7 @@ export function Testimonials() {
     <section id="testimonios" className="relative grain" style={{ background: 'color-mix(in oklab, var(--ink) 4%, var(--bg))' }}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <SectionHead
-          number="08"
+          number="10"
           eyebrow="Voces que ya cambiaron de plan"
           title={<>Familias y negocios que ya <Em>ahorran</Em> con Solvik.</>}
           subtitle="Más de 12,400 instalaciones activas en 9 estados de México y crecientes en Latam."
@@ -98,17 +98,20 @@ export function FAQ() {
   const items = [
     { q: '¿Necesito enganche para empezar?', a: 'No. En el plan de renta mensual empiezas sin enganche y sin compras anticipadas. En el microcrédito hay opciones con $0 de enganche dependiendo de tu perfil; te lo confirmamos en tu cotización.' },
     { q: '¿Qué pasa si me mudo de casa?', a: 'Hay dos rutas: te llevamos el sistema a tu nueva dirección (con un cargo logístico) o transferimos el contrato al siguiente residente. Si ya es tuyo por microcrédito, el equipo te acompaña adonde decidas instalarlo.' },
-    { q: '¿Quién se encarga del mantenimiento?', a: 'Nosotros. En el plan de renta está totalmente incluido. La IA detecta cuándo hay que limpiar, ajustar o reemplazar algo y enviamos a un técnico certificado Solvik sin costo extra.' },
-    { q: '¿Cómo funciona la venta de energía a la red?', a: 'Si generas más de lo que consumes, esa energía se inyecta a la red de CFE bajo un contrato de Net Metering o Net Billing. La app te muestra cuánto vendes en tiempo real y lo refleja en tu próximo recibo.' },
-    { q: '¿Cuánto tarda la instalación?', a: 'Para un sistema residencial promedio, entre 1 y 3 días hábiles tras la visita técnica. Coordinamos contigo permisos, trámites con CFE y el alta del medidor bidireccional.' },
+    { q: '¿Quién se encarga del mantenimiento y cuánto cuesta?', a: 'En el plan de renta está totalmente incluido: visita semestral, limpieza inteligente, repuestos y soporte 24/7 — todo cero costo extra. En microcrédito el primer año va incluido y después es opcional con 35% de descuento. Mira la sección "Mantenimiento" para el detalle completo.' },
+    { q: '¿Cuánto espacio ocupan los paneles en mi techo?', a: 'Depende de tu consumo. Un sistema residencial promedio (3 kWp) ocupa entre 15 y 20 m² (8 a 10 paneles bifaciales). Si tu techo es chico, los bifaciales generan +15% por la misma área. La calculadora te muestra los m² exactos según tu recibo de luz.' },
+    { q: '¿Cómo funciona la venta de energía a la red?', a: 'Si generas más de lo que consumes, esa energía se inyecta a la red bajo un contrato de Net Metering o Net Billing. Solvik gestiona el trámite (medidor bidireccional + contrato de interconexión). La app te muestra cuánto vendes en tiempo real y lo refleja en tu próximo recibo.' },
+    { q: '¿Cuánto tarda la instalación?', a: 'Para un sistema residencial promedio, entre 1 y 3 días hábiles tras la visita técnica. Coordinamos contigo los permisos, trámites con la compañía eléctrica y el alta del medidor bidireccional.' },
+    { q: '¿Cómo se accede al panel para mantenimiento?', a: 'No tienes que hacer nada — el técnico Solvik llega con el equipo de seguridad, escalera y tooling. Sólo necesita una hora de tu día y acceso al techo. Si tu casa es de difícil acceso, lo evaluamos en la visita técnica antes de instalar.' },
+    { q: '¿Cómo accedo a mi panel de control y monitoreo?', a: 'Desde la app Solvik (iOS y Android) o desde panel.solvik.com con tu correo. Ves producción en tiempo real, ahorro acumulado, salud del sistema y cuánto vendiste a la red. La app tiene login biométrico para entrar en segundos.' },
     { q: '¿La app tiene costo?', a: 'No. La app Solvik es gratuita para clientes y futuros clientes. Sin anuncios, sin compras dentro de la app. Funciona en iOS y Android.' },
-    { q: '¿Y si dejo de tener servicio o me quedo sin internet?', a: 'El sistema sigue funcionando sin internet — solo se acumulan las lecturas para sincronizar después. Y si CFE corta el servicio, las baterías opcionales mantienen energizado lo esencial.' },
+    { q: '¿Y si dejo de tener servicio o me quedo sin internet?', a: 'El sistema sigue funcionando sin internet — solo se acumulan las lecturas para sincronizar después. Y si la red eléctrica corta el servicio, las baterías opcionales mantienen energizado lo esencial.' },
   ];
   return (
     <section id="faq" className="relative bg-[var(--bg)] grain">
       <div className="max-w-5xl mx-auto px-5 sm:px-8">
         <SectionHead
-          number="09"
+          number="11"
           eyebrow="Preguntas frecuentes"
           title={<>Lo que la gente nos <Em>pregunta más</Em>.</>}
           subtitle="¿No encuentras tu duda? Escríbenos por WhatsApp y un asesor humano te responde en minutos."

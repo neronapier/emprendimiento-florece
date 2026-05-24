@@ -6,7 +6,7 @@ import { Btn, Eyebrow, Field } from './ui';
 import { I } from './icons';
 
 export function QuoteModal() {
-  const { quoteOpen, closeQuote, prefill } = useApp();
+  const { quoteOpen, closeQuote, prefill, currency, money } = useApp();
   const [form, setForm] = useState({ nombre: '', email: '', telefono: '', ciudad: '', recibo: '', plan: 'renta' });
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
@@ -58,7 +58,7 @@ export function QuoteModal() {
             <p className="mt-2 text-[var(--ink-soft)]">Un asesor te contactará en menos de 24 horas con una propuesta personalizada para tu hogar.</p>
             <div className="mt-6 border border-[var(--rule)] p-4 text-left text-sm" style={{ borderRadius: 'var(--radius)' }}>
               <div className="section-num">RESUMEN</div>
-              <div className="mt-2 text-[var(--ink)]">Recibo actual: <b>${Number(form.recibo).toLocaleString('es-MX')} MXN</b> · Plan: <b>{form.plan === 'renta' ? 'Renta mensual' : 'Microcrédito'}</b></div>
+              <div className="mt-2 text-[var(--ink)]">Recibo actual: <b>{money(Number(form.recibo || 0), { decimals: 0 })} {currency.code}</b> · Plan: <b>{form.plan === 'renta' ? 'Renta mensual' : 'Microcrédito'}</b></div>
             </div>
             <Btn variant="brand" size="lg" className="mt-6" onClick={closeQuote}>Cerrar</Btn>
           </div>

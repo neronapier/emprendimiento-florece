@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useTweaks } from './tweaks-panel';
+import { CURRENCIES, DEFAULT_CURRENCY, detectCurrency, formatMoney, formatNumber } from '../lib/currency';
 
 // Default tweak values — switch "mode" to "light" if you prefer the light theme as default.
 export const TWEAK_DEFAULTS = {
@@ -98,13 +99,38 @@ export function AppProvider({ children }) {
   const openQuote = useCallback((p) => { setPrefill(p || null); setQuoteOpen(true); }, []);
   const closeQuote = useCallback(() => setQuoteOpen(false), []);
 
+  const [guideOpen, setGuideOpen] = useState(false);
+  const openGuide = useCallback(() => setGuideOpen(true), []);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
+
+  const [currencyCode, setCurrencyCode] = useState(DEFAULT_CURRENCY);
+  useEffect(() => {
+    let stored = null;
+    try { stored = localStorage.getItem('solvik.currency'); } catch (e) {}
+    setCurrencyCode(stored && CURRENCIES[stored] ? stored : detectCurrency());
+  }, []);
+  const setCurrency = useCallback((code) => {
+    if (!CURRENCIES[code]) return;
+    setCurrencyCode(code);
+    try { localStorage.setItem('solvik.currency', code); } catch (e) {}
+  }, []);
+  const currency = CURRENCIES[currencyCode] || CURRENCIES[DEFAULT_CURRENCY];
+  const money = useCallback((n, opts) => formatMoney(n, currencyCode, opts), [currencyCode]);
+  const num = useCallback((n) => formatNumber(n, currencyCode), [currencyCode]);
+
   const scrollTo = useCallback((id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   return (
-    <AppCtx.Provider value={{ tweaks, setTweak, quoteOpen, openQuote, closeQuote, scrollTo, prefill }}>
+    <AppCtx.Provider value={{
+      tweaks, setTweak,
+      quoteOpen, openQuote, closeQuote, prefill,
+      guideOpen, openGuide, closeGuide,
+      currency, currencyCode, setCurrency, money, num,
+      scrollTo,
+    }}>
       {children}
     </AppCtx.Provider>
   );

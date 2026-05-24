@@ -1,9 +1,54 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { Btn, Em, Eyebrow, Reveal, SectionHead } from './ui';
 import { I } from './icons';
+import { CURRENCIES } from '../lib/currency';
+
+function CurrencyMenu({ overDark }) {
+  const { currencyCode, setCurrency } = useApp();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const onDoc = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, []);
+  const cur = CURRENCIES[currencyCode];
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-label="Seleccionar moneda"
+        title={`Moneda: ${cur.label}`}
+        className={`relative h-10 px-3 rounded-full flex items-center gap-1.5 text-[12px] font-semibold tracking-tight transition-all duration-300 hover:scale-105 active:scale-95 ${overDark ? 'bg-[color:color-mix(in_oklab,var(--ink-inverse)_10%,transparent)] backdrop-blur border border-white/15 text-white' : 'bg-[var(--rule)]/50 hover:bg-[var(--rule)] text-[var(--ink)] border border-[var(--rule)]'}`}
+      >
+        <span>{cur.code}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 4l3 3 3-3" /></svg>
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-56 bg-[var(--bg)] border border-[var(--rule)] shadow-xl overflow-hidden z-50" style={{ borderRadius: 'var(--radius)' }}>
+          {Object.values(CURRENCIES).map((c) => (
+            <button
+              key={c.code}
+              onClick={() => { setCurrency(c.code); setOpen(false); }}
+              className={`w-full text-left px-4 py-3 flex items-center justify-between gap-3 text-[13px] hover:bg-[var(--rule)]/40 transition-colors ${c.code === currencyCode ? 'bg-[var(--rule)]/30' : ''}`}
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="font-semibold tracking-tight text-[var(--ink)]">{c.code}</span>
+                <span className="text-[var(--ink-soft)]">·</span>
+                <span className="text-[var(--ink-soft)] text-[12px]">{c.label}</span>
+              </span>
+              {c.code === currencyCode && <I.check size={14} stroke="var(--brand)" sw={2.5} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Logo({ light, onInk }) {
   let boxStyle;
@@ -34,7 +79,7 @@ export function Logo({ light, onInk }) {
 }
 
 export function Navbar() {
-  const { openQuote, scrollTo, tweaks, setTweak } = useApp();
+  const { openQuote, scrollTo, tweaks, setTweak, openGuide } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const isDark = tweaks.mode === 'dark';
@@ -53,23 +98,51 @@ export function Navbar() {
     { id: 'como-funciona', t: 'Cómo funciona' },
     { id: 'productos',     t: 'Productos' },
     { id: 'planes',        t: 'Planes' },
+    { id: 'mantenimiento', t: 'Mantenimiento' },
+    { href: '/casos',      t: 'Casos' },
     { id: 'app',           t: 'App' },
     { id: 'faq',           t: 'Preguntas' },
   ];
+
+  const goToHash = (id) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.location.href = `/#${id}`;
+    } else {
+      scrollTo(id);
+    }
+  };
 
   return (
     <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${overDark ? 'bg-transparent' : 'bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--rule)]'}`}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between">
         <Logo light={overDark} />
         <nav className="hidden lg:flex items-center gap-1">
-          {links.map((l) => (
-            <button key={l.id} onClick={() => scrollTo(l.id)}
+          {links.map((l) => l.href ? (
+            <Link key={l.href} href={l.href}
+              className={`h-10 px-4 rounded-full text-[13.5px] font-medium tracking-tight transition-colors flex items-center ${overDark ? 'on-ink-strong hover:on-ink' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'}`}>
+              {l.t}
+            </Link>
+          ) : (
+            <button key={l.id} onClick={() => goToHash(l.id)}
               className={`h-10 px-4 rounded-full text-[13.5px] font-medium tracking-tight transition-colors ${overDark ? 'on-ink-strong hover:on-ink' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'}`}>
               {l.t}
             </button>
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <CurrencyMenu overDark={overDark} />
+          <button
+            onClick={openGuide}
+            aria-label="Guía rápida de uso"
+            title="Guía rápida"
+            className={`relative h-10 w-10 rounded-full hidden sm:flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 ${overDark ? 'bg-[color:color-mix(in_oklab,var(--ink-inverse)_10%,transparent)] backdrop-blur border border-white/15 text-white' : 'bg-[var(--rule)]/50 hover:bg-[var(--rule)] text-[var(--ink)] border border-[var(--rule)]'}`}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
           <button
             onClick={toggleMode}
             aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
@@ -93,11 +166,18 @@ export function Navbar() {
       </div>
       {open && (
         <div className="lg:hidden bg-[var(--bg)] border-t border-[var(--rule)] px-5 py-3">
-          {links.map((l) => (
-            <button key={l.id} onClick={() => { setOpen(false); scrollTo(l.id); }} className="block w-full text-left py-3 text-[var(--ink)] font-medium border-b border-[var(--rule)] last:border-0">
+          {links.map((l) => l.href ? (
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block w-full text-left py-3 text-[var(--ink)] font-medium border-b border-[var(--rule)] last:border-0">
+              {l.t}
+            </Link>
+          ) : (
+            <button key={l.id} onClick={() => { setOpen(false); goToHash(l.id); }} className="block w-full text-left py-3 text-[var(--ink)] font-medium border-b border-[var(--rule)] last:border-0">
               {l.t}
             </button>
           ))}
+          <button onClick={() => { setOpen(false); openGuide(); }} className="block w-full text-left py-3 text-[var(--ink-soft)] font-medium border-b border-[var(--rule)] last:border-0">
+            Guía rápida
+          </button>
           <Btn variant="ink" size="md" className="mt-3 w-full" onClick={() => { setOpen(false); openQuote(); }}>
             Solicita tu cotización
           </Btn>

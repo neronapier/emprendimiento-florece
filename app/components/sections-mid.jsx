@@ -152,12 +152,14 @@ export function AISection() {
 
 // ─── App Mockup ──────────────────────────────────────────────────────────────
 export function AppMockup() {
+  const { currency, money } = useApp();
   const features = [
     'Notificaciones inteligentes en tiempo real',
     'Visualiza tus ahorros e ingresos por energía vendida',
     'Monitorea consumo, producción y nivel de baterías',
     'Revisa la salud de tu sistema en cualquier momento',
   ];
+  const ventaHoy = money(currency.sampleVenta);
 
   return (
     <section id="app" className="relative grain" style={{ background: 'color-mix(in oklab, var(--ink) 4%, var(--bg))' }}>
@@ -192,7 +194,7 @@ export function AppMockup() {
                   <span className="h-9 w-9 rounded-xl flex items-center justify-center" style={{ background: 'var(--sun)', color: 'var(--ink)' }}><I.bolt size={18} /></span>
                   <div>
                     <div className="section-num">Vendido hoy</div>
-                    <div className="text-sm font-semibold tracking-tight">$84.30 MXN</div>
+                    <div className="text-sm font-semibold tracking-tight">{ventaHoy} {currency.code}</div>
                   </div>
                 </div>
               </Reveal>
@@ -230,6 +232,7 @@ export function AppMockup() {
 }
 
 function PhoneScreen() {
+  const { currency, money } = useApp();
   return (
     <div className="absolute inset-0 px-4 pt-10 pb-4" style={{ background: 'linear-gradient(180deg, var(--bg), color-mix(in oklab, var(--brand) 5%, var(--bg)) 60%, var(--bg))' }}>
       <div className="flex items-center justify-between text-[10px] font-bold text-[var(--ink)] px-1 mt-1">
@@ -265,7 +268,7 @@ function PhoneScreen() {
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <div className="p-3 border border-[var(--rule)]" style={{ borderRadius: 'calc(var(--radius) * .55)', background: 'var(--bg)' }}>
           <div className="section-num">Ahorro mes</div>
-          <div className="mt-1 display-md text-lg text-[var(--ink)]">$1,284</div>
+          <div className="mt-1 display-md text-lg text-[var(--ink)]">{money(Math.round(currency.defaultBill * 0.58), { decimals: 0 })}</div>
           <div className="text-[10px] font-semibold" style={{ color: 'var(--brand)' }}>+8.2%</div>
         </div>
         <div className="p-3 border border-[var(--rule)]" style={{ borderRadius: 'calc(var(--radius) * .55)', background: 'var(--bg)' }}>
@@ -278,8 +281,8 @@ function PhoneScreen() {
       <div className="mt-3 p-3 border border-[var(--rule)] flex items-center gap-3" style={{ borderRadius: 'calc(var(--radius) * .55)', background: 'var(--bg)' }}>
         <div className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ background: 'var(--sun)', color: 'var(--ink)' }}><I.bolt size={16} /></div>
         <div className="flex-1">
-          <div className="text-[11px] font-semibold text-[var(--ink)] tracking-tight">Venta a CFE — pico hasta 17:30</div>
-          <div className="text-[10px] text-[var(--ink-soft)] font-mono">$3.42/kWh · +18% vs promedio</div>
+          <div className="text-[11px] font-semibold text-[var(--ink)] tracking-tight">Venta a {currency.utility.name} — pico hasta 17:30</div>
+          <div className="text-[10px] text-[var(--ink-soft)] font-mono">{money(3.42 / currency.rate)}/kWh · +18% vs promedio</div>
         </div>
       </div>
     </div>
@@ -301,7 +304,7 @@ function StoreBadge({ platform }) {
 
 // ─── Plans ───────────────────────────────────────────────────────────────────
 export function Plans() {
-  const { openQuote } = useApp();
+  const { openQuote, currency, money } = useApp();
   const plans = [
     {
       key: 'renta',
@@ -309,7 +312,7 @@ export function Plans() {
       tag: 'Renta mensual',
       pitch: 'Empieza sin enganche y deja todo en nuestras manos.',
       price: 'Desde',
-      amount: '$899',
+      amount: money(currency.planRent, { decimals: 0 }),
       period: '/mes',
       features: ['Pago mensual fijo', 'Mantenimiento incluido', 'Sin enganche', 'Cambia o actualiza tu equipo cuando quieras', 'Cancela cuando ya no la necesites'],
       cta: 'Quiero rentar',
@@ -321,7 +324,7 @@ export function Plans() {
       tag: 'Microcrédito',
       pitch: 'El equipo es tuyo desde el día uno, a plazos accesibles.',
       price: 'Desde',
-      amount: '$1,240',
+      amount: money(currency.planCredit, { decimals: 0 }),
       period: '/mes · 36 meses',
       features: ['Plazos flexibles (12, 24, 36, 48 meses)', 'El equipo es tuyo desde el día uno', 'Tasas accesibles a tu medida', 'Aprobación rápida en 48h', 'Mantenimiento opcional con descuento'],
       cta: 'Quiero financiar',
@@ -385,23 +388,37 @@ export function Plans() {
 
 // ─── Calculator ──────────────────────────────────────────────────────────────
 export function Calculator() {
-  const { openQuote, tweaks } = useApp();
-  const [bill, setBill] = useState(2200);
+  const { openQuote, tweaks, currency, currencyCode, money, num } = useApp();
+  const [bill, setBill] = useState(currency.defaultBill);
+
+  // Re-anchor bill when currency changes so the slider stays inside range
+  React.useEffect(() => { setBill(currency.defaultBill); }, [currencyCode, currency.defaultBill]);
+
   const savingsRate = 0.78;
-  const monthlyPlan = useMemo(() => Math.max(450, Math.round(bill * 0.55 / 50) * 50), [bill]);
+  const planRatio = currency.planRent / currency.defaultBill;
+  const monthlyPlan = useMemo(
+    () => Math.max(Math.round(currency.range.min * 0.6), Math.round((bill * planRatio) / currency.range.step) * currency.range.step),
+    [bill, planRatio, currency.range.step, currency.range.min]
+  );
   const monthlySavings = useMemo(() => Math.max(0, Math.round(bill * savingsRate)), [bill]);
   const annualSavings = monthlySavings * 12;
-  const co2 = useMemo(() => Math.round(bill * 0.42), [bill]);
-  const percent = useMemo(() => ((bill - 600) / (8000 - 600)) * 100, [bill]);
+  // Approx 1 MXN of bill ≈ 0.42 kg CO2/year. Convert into the active currency.
+  const co2 = useMemo(() => Math.round((bill / currency.rate) * 0.42), [bill, currency.rate]);
+  // Approx area: 1 m² of paneles cubre ~150 MXN del recibo
+  const m2 = useMemo(() => Math.max(2, Math.round((bill / currency.rate) / 150)), [bill, currency.rate]);
+  const { min, max, step } = currency.range;
+  const percent = useMemo(() => ((bill - min) / (max - min)) * 100, [bill, min, max]);
 
   if (tweaks.showCalculator === false) return null;
+
+  const ticks = [min, Math.round((max - min) * 0.25 + min), Math.round((max - min) * 0.5 + min), Math.round((max - min) * 0.75 + min), max];
 
   return (
     <section id="calculadora" className="relative bg-[var(--bg)] grain">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <SectionHead
-          number="07"
-          eyebrow="Calculadora de ahorro"
+          number="09"
+          eyebrow={`Calculadora de ahorro · ${currency.code}`}
           title={<>Mira cuánto podrías <Em>ahorrar</Em>.</>}
           subtitle="Mueve el deslizador con tu pago mensual de luz. Es una estimación; en tu cotización afinamos los números a tu techo y consumo real."
           maxW="max-w-3xl"
@@ -410,29 +427,41 @@ export function Calculator() {
           <div className="mt-20 border border-[var(--rule)] p-7 sm:p-12 grid lg:grid-cols-12 gap-12 items-center bg-[var(--bg)]" style={{ borderRadius: 'var(--radius-lg)' }}>
             <div className="lg:col-span-6">
               <div className="section-num">Tu pago actual</div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="display-lg text-[48px] xs:text-[56px] sm:text-[64px] md:text-[72px] text-[var(--ink)]">${bill.toLocaleString('es-MX')}</span>
-                <span className="text-[var(--ink-soft)] font-medium">MXN / mes</span>
+              <div className="mt-2 flex items-baseline gap-2 flex-wrap">
+                <span className="display-lg text-[40px] xs:text-[48px] sm:text-[56px] md:text-[64px] text-[var(--ink)] break-all">{money(bill, { decimals: 0 })}</span>
+                <span className="text-[var(--ink-soft)] font-medium">{currency.code} / mes</span>
               </div>
 
               <input
                 type="range"
-                min="600" max="8000" step="50"
+                min={min} max={max} step={step}
                 value={bill}
                 onChange={(e) => setBill(Number(e.target.value))}
                 className="brand-range mt-7 w-full"
                 style={{ '--p': `${percent}%` }}
               />
-              <div className="mt-2 flex justify-between text-[10.5px] font-mono text-[var(--ink-soft)] tracking-[.18em]">
-                <span>$600</span><span>$2,000</span><span>$4,000</span><span>$6,000</span><span>$8,000</span>
+              <div className="mt-2 flex justify-between text-[10.5px] font-mono text-[var(--ink-soft)] tracking-[.18em] gap-1">
+                {ticks.map((t) => <span key={t}>{money(t, { decimals: 0 })}</span>)}
               </div>
 
               <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[1200, 2200, 3500, 5500].map((q) => (
-                  <button key={q} onClick={() => setBill(q)} className={`h-11 rounded-full border text-[13px] font-semibold tracking-tight transition-colors ${bill === q ? 'border-[var(--brand)] bg-[var(--brand)] on-ink' : 'border-[var(--rule)] text-[var(--ink)] hover:border-[var(--ink)]'}`}>
-                    ${q.toLocaleString('es-MX')}
+                {currency.presets.map((q) => (
+                  <button key={q} onClick={() => setBill(q)} className={`h-11 rounded-full border text-[12px] font-semibold tracking-tight transition-colors ${bill === q ? 'border-[var(--brand)] bg-[var(--brand)] on-ink' : 'border-[var(--rule)] text-[var(--ink)] hover:border-[var(--ink)]'}`}>
+                    {money(q, { decimals: 0 })}
                   </button>
                 ))}
+              </div>
+
+              <div className="mt-8 flex items-center gap-3 p-4 border border-[var(--rule)]" style={{ borderRadius: 'var(--radius)' }}>
+                <span className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--sun)', color: 'var(--sun-ink)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 21h18" /><path d="M5 21V9l7-5 7 5v12" /><path d="M9 12h6M9 16h6" />
+                  </svg>
+                </span>
+                <div>
+                  <div className="section-num">Espacio requerido en tu techo</div>
+                  <div className="mt-0.5 display-md text-[18px] text-[var(--ink)]">~ {m2} m² · {Math.ceil(m2 / 2)} paneles</div>
+                </div>
               </div>
             </div>
 
@@ -440,27 +469,27 @@ export function Calculator() {
               <div className="p-8 relative overflow-hidden on-ink" style={{ background: 'var(--ink)', borderRadius: 'var(--radius-lg)' }}>
                 <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(214,178,100,.45), transparent 70%)' }} />
                 <div className="section-num on-ink-faint">Podrías ahorrar hasta</div>
-                <div className="mt-2 flex items-baseline gap-3">
-                  <span className="display-lg text-[56px] xs:text-[64px] sm:text-[72px] md:text-[88px]" style={{ color: 'var(--sun)' }}>${monthlySavings.toLocaleString('es-MX')}</span>
+                <div className="mt-2 flex items-baseline gap-3 flex-wrap">
+                  <span className="display-lg text-[44px] xs:text-[52px] sm:text-[60px] md:text-[72px] break-all" style={{ color: 'var(--sun)' }}>{money(monthlySavings, { decimals: 0 })}</span>
                   <span className="on-ink-soft font-semibold">/ mes</span>
                 </div>
-                <div className="mt-1 text-sm on-ink-soft">≈ ${annualSavings.toLocaleString('es-MX')} MXN al año</div>
+                <div className="mt-1 text-sm on-ink-soft">≈ {money(annualSavings, { decimals: 0 })} {currency.code} al año</div>
 
                 <div className="mt-8 grid grid-cols-2 gap-3">
                   <div className="p-4" style={{ borderRadius: 'var(--radius)', border: '1px solid color-mix(in oklab, var(--ink-inverse) 12%, transparent)' }}>
                     <div className="section-num on-ink-faint">Plan estimado</div>
-                    <div className="mt-1 display-md text-2xl">${monthlyPlan.toLocaleString('es-MX')}<span className="text-sm font-sans font-semibold on-ink-soft">/mes</span></div>
+                    <div className="mt-1 display-md text-xl break-all">{money(monthlyPlan, { decimals: 0 })}<span className="text-sm font-sans font-semibold on-ink-soft">/mes</span></div>
                   </div>
                   <div className="p-4" style={{ borderRadius: 'var(--radius)', border: '1px solid color-mix(in oklab, var(--ink-inverse) 12%, transparent)' }}>
                     <div className="section-num on-ink-faint">CO₂ evitado</div>
-                    <div className="mt-1 display-md text-2xl">{co2}<span className="text-sm font-sans font-semibold on-ink-soft"> kg/año</span></div>
+                    <div className="mt-1 display-md text-xl">{num(co2)}<span className="text-sm font-sans font-semibold on-ink-soft"> kg/año</span></div>
                   </div>
                 </div>
 
                 <Btn variant="sun" size="lg" className="mt-7 w-full" onClick={() => openQuote({ recibo: String(bill) })}>
                   Solicita tu cotización personalizada <I.arrow size={16} />
                 </Btn>
-                <p className="mt-3 text-[10.5px] on-ink-faint font-mono tracking-tight">* Estimación con promedios de irradiación solar en México. Sujeta a evaluación técnica.</p>
+                <p className="mt-3 text-[10.5px] on-ink-faint font-mono tracking-tight">* Estimación con promedios de irradiación solar en {currency.utility.country}. Sujeta a evaluación técnica.</p>
               </div>
             </div>
           </div>
